@@ -144,8 +144,9 @@ D:/DataDream/data/eurosat/
 File chia tải từ link trong
 [DATASETS.md của CoOp](https://github.com/KaiyangZhou/CoOp/blob/main/DATASETS.md#eurosat).
 
-**Người phụ trách dữ liệu xem lại tập này.** Nếu muốn chọn ảnh theo cách khác thì
-các bộ ảnh DataDream EuroSAT đã sinh phải chạy lại (khoảng 1 giờ 40 phút GPU).
+**Tập này đã chốt** (22/11/2026): LoRA, mọi bộ ảnh sinh EuroSAT (SD gốc, DataDream, IsSynth) và
+các kết quả của bước 3 đều dựa trên nó. Đổi cách chọn ảnh nghĩa là fine-tune và sinh lại toàn bộ
+(~3,5 giờ GPU) rồi chạy lại các lần chạy EuroSAT.
 
 ---
 
