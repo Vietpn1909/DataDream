@@ -37,7 +37,7 @@ không ai dựng lại được con số trong bảng của báo cáo.
   hyperparameter. Bảng so với Table 1 của paper: `python scripts/make_table_main.py` (thêm
   `--latex` cho báo cáo)
 - `results/clf_ablation.csv` — TV5: bảng ablation
-- `results/fid.csv` — TV3: FID và các chỉ số ảnh
+- [`results/fid.csv`](fid.csv) — FID theo lớp trên tám bộ ảnh sinh, xem [cách chạy và đọc kết quả](#fid-theo-lớp).
 - `results/diag_class_collapse.csv` — Việt: chẩn đoán lỗi sập lớp, cột riêng do `scripts/diag_eval.py` ghi ([giải thích](../docs/investigations/class-collapse.md))
 - `results/clf_zeroshot.csv` — Vinh: CLIP ViT-B/16 zero-shot (chưa train, tức điểm xuất phát của
   classifier) trên đúng tập test của `classify/`, ghi bằng `scripts/zeroshot_clip.py --csv`. Hai dòng
@@ -46,3 +46,45 @@ không ai dựng lại được con số trong bảng của báo cáo.
   không so với 23,8% của paper (100 lớp)
 
 Ghi thêm dòng thì **append vào cuối file**, đừng sắp xếp lại — git merge dễ hơn nhiều.
+
+## FID theo lớp
+
+Mỗi dòng trong [fid.csv](fid.csv) so sánh 200 ảnh sinh với **toàn bộ ảnh test
+thật cùng lớp**. Bảng giữ các cột của mẫu chung, để trống `acc` và bổ sung
+`class_name`, `n_test` (số ảnh thật), `fid`. Bốn biến thể gồm SD 2.1 gốc,
+DataDream dset, DataDream cls và IsSynth. Mỗi lần chạy đủ hai dataset ghi 120 dòng.
+
+| Tập test dùng chung với `classify/` | Điểm từng lớp và histogram | Hai ảnh mỗi nguồn và lớp, seed 0 |
+|---|---|---|
+| EuroSAT · 8.100 ảnh test theo file chia CoOp | [10 lớp](figures/fid_eurosat_hist.png) | [Lưới EuroSAT](figures/fid_eurosat_grid.jpg) |
+| FGVC-Aircraft · 668 ảnh test sau khi lọc theo variant | [20 lớp](figures/fid_aircraft20_hist.png) | [Lưới Aircraft-20](figures/fid_aircraft20_grid.jpg) |
+
+Mỗi histogram đếm số lớp trong từng khoảng FID. Số trung bình là trung bình cộng
+các lớp, mỗi lớp có trọng số bằng nhau. FID thấp hơn cho thấy phân phối đặc trưng
+gần mốc thật hơn. Nên so các biến thể trong cùng lớp vì FID nhạy với cỡ mẫu,
+đặc biệt với Aircraft chỉ có 33–34 ảnh test mỗi lớp.
+
+### Chạy lại
+
+Dùng Python 3.11 với PyTorch và torchvision tương thích (đã chạy trên CPU với
+torch 2.8.0 và torchvision 0.23.0). Giải nén [dữ liệu Kaggle của nhóm](../docs/data.md#bàn-giao-dữ-liệu)
+vào thư mục repo để có `handoff/synthetic/<run_name>/train/<lớp>/`, hoặc truyền
+`--synthetic /đường/dẫn/handoff/synthetic`. Chỉ cần tám thư mục có đuôi `_n200`.
+
+```bash
+python -m pip install pytorch-fid==0.3.0 matplotlib munch tensorboard gdown
+python scripts/test_fid.py
+python scripts/eval_fid.py --download --output outputs/fid
+```
+
+`--download` tải EuroSAT và FGVC-Aircraft bằng torchvision cùng file
+`split_zhou_EuroSAT.json` vào `data/`. Bỏ cờ này khi đã có dữ liệu. Chọn riêng
+`--dataset eurosat` hoặc `--dataset fgvc_aircraft` nếu cần. Bỏ `--output` để
+ghi thêm vào `results/fid.csv` và cập nhật hình trong `results/figures/`.
+
+Script dùng Inception v3 của `pytorch-fid`, đầu ra pool3 2.048 chiều. Ảnh RGB
+được nội suy song tuyến tính về 299 × 299 trước khi ghép batch. Ảnh Aircraft
+giữ nguyên dải bản quyền như khi đánh giá CLIP. Phần hiệp phương sai tính
+bằng SVD trên tích hai ma trận đặc trưng đã trừ trung bình và chia cho
+`sqrt(n - 1)` của mỗi phía. Cách này giữ đủ 2.048 chiều ngay cả khi hiệp
+phương sai suy biến.
