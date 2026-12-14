@@ -64,6 +64,18 @@ các lớp, mỗi lớp có trọng số bằng nhau. FID thấp hơn cho thấy
 gần mốc thật hơn. Nên so các biến thể trong cùng lớp vì FID nhạy với cỡ mẫu,
 đặc biệt với Aircraft chỉ có 33–34 ảnh test mỗi lớp.
 
+FID trung bình theo lớp trên [dữ liệu Kaggle phiên bản 4](https://www.kaggle.com/datasets/vitphmnguyn/datadream/versions/4),
+chạy ngày 14/12/2026 bằng commit `ff8cf30`, với 24.000 ảnh sinh.
+
+| Tập test | SD 2.1 | DataDream dset | DataDream cls | IsSynth |
+|---|---:|---:|---:|---:|
+| EuroSAT | 296,28 | **153,92** | 175,13 | 165,36 |
+| Aircraft-20 | 69,43 | **43,40** | 44,08 | 46,49 |
+
+DataDream dset có FID thấp nhất ở 8/10 lớp EuroSAT. IsSynth dẫn đầu ở
+`Forest` và `SeaLake`. Trên Aircraft-20, DataDream dset dẫn đầu ở 10 lớp,
+DataDream cls ở 6 lớp và IsSynth ở 4 lớp.
+
 ### Chạy lại
 
 Dùng Python 3.11 với PyTorch và torchvision tương thích (đã chạy trên CPU với
